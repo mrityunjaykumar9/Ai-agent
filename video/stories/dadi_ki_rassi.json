@@ -1,0 +1,24 @@
+{
+  "title": "दादी की नई रस्सी 😂🐍",
+  "lines": [
+    {"id": "intro",  "who": "narrator", "text": "ये है कालू साँप। पूरा गाँव इससे डरता है।", "gap": 0.3},
+    {"id": "arrive", "who": "narrator", "text": "एक दिन, कालू दादी को डराने पहुँचा।", "gap": 0.25},
+    {"id": "scare",  "who": "snake",    "text": "डर जाओ दादी! मैं आ गया!", "gap": 0.45},
+    {"id": "lost",   "who": "narrator", "text": "लेकिन दादी का चश्मा खो गया था।", "gap": 0.25},
+    {"id": "rope",   "who": "dadi",     "text": "अरे वाह! कितनी बढ़िया रस्सी है!", "gap": 0.35},
+    {"id": "tie",    "who": "narrator", "text": "दादी ने कालू को दो पेड़ों के बीच बाँध दिया।", "gap": 0.2},
+    {"id": "hang",   "who": "narrator", "text": "और उस पर सारे कपड़े सुखा दिए।", "gap": 0.4},
+    {"id": "plead",  "who": "snake",    "text": "दादी! मैं रस्सी नहीं, साँप हूँ!", "gap": 0.4},
+    {"id": "found",  "who": "narrator", "text": "तभी दादी को अपना चश्मा मिल गया।", "gap": 0.6},
+    {"id": "so",     "who": "dadi",     "text": "साँप है? तो क्या हुआ!", "gap": 0.35},
+    {"id": "twist",  "who": "dadi",     "text": "कल चादरें भी सुखानी हैं!", "gap": 1.5}
+  ],
+  "sfx": [
+    ["hiss", "intro", 2.3], ["slide", "arrive", 0.1], ["sting", "scare", -0.12], ["hiss", "scare", 1.45],
+    ["wobble", "lost", 0.2], ["pop", "rope", -0.05], ["stretch", "tie", 0.1], ["boing", "tie", 1.7],
+    ["pop", "hang", 0.45], ["pop", "hang", 0.87], ["pop", "hang", 1.29], ["pop", "hang", 1.71],
+    ["wobble", "plead", 0.0], ["ting", "found", 1.4], ["pop", "so", 0.0],
+    ["slide", "twist", 1.42], ["thud", "twist", 1.72], ["boing", "twist", 2.0]
+  ],
+  "music_stops": ["scare", "found"]
+}

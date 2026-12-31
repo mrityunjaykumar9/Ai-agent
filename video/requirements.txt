@@ -1,0 +1,4 @@
+numpy
+soundfile
+# 2.x dropped the built-in pronunciation step these Hindi voices need
+sherpa-onnx==1.12.40
