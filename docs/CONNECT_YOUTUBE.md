@@ -5,10 +5,14 @@ Google sometimes renames its buttons, so labels may differ slightly.
 
 1. **Create a project.** Open https://console.cloud.google.com, sign in with the Google
    account that owns the channel, and create a project named `reels-agent`.
-2. **Turn on the API.** Go to APIs & Services > Library, search for
-   **YouTube Data API v3** and click **Enable**.
-3. **Set up the consent screen.** Open **Google Auth Platform** > **Get started**. Enter an
-   app name and your email, and choose **External**. Then open **Audience** and click
+2. **Turn on the API.** Select `reels-agent` in the top bar, open
+   https://console.cloud.google.com/apis/library/youtube.googleapis.com and click **Enable**.
+3. **Set up the consent screen.** Open
+   https://console.cloud.google.com/auth/overview and click **Get started**. Enter an
+   app name and your email, and choose **External**. If Google asks you to
+   complete **Branding**, use this repository's address as the home page, the address of
+   `docs/PRIVACY.md` as the privacy policy, and `github.com` as the authorised domain.
+   Leave the logo empty. Then open **Audience** and click
    **Publish app**, so it says **In production**. If it stays in "Testing", the
    connection stops working after 7 days.
 4. **Create the key.** Open **Clients** > **Create client** > **Web application**. Under
