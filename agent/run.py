@@ -42,8 +42,7 @@ def main(work: str, story_path: str | None = None, env=os.environ) -> int:
         story_path.write_text(json.dumps(story, ensure_ascii=False, indent=2))
     story = json.loads(Path(story_path).read_text())
     print(f"Story: {story['title']}")
-    for ln in story["lines"]:
-        print(f"  {ln['who']}: {ln['text']}")
+    print("STORY_JSON " + json.dumps(story, ensure_ascii=False), flush=True)
     subprocess.run([str(ROOT / "make.sh"), str(story_path), env["VOICES_DIR"], str(out)], check=True)
     length = json.loads((out / "timing.json").read_text())["duration"]
     if not 15 <= length <= 58:
