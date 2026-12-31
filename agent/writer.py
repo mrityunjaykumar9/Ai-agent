@@ -168,9 +168,32 @@ def ask(text: str, env=os.environ) -> str:
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
 
+EDITOR = """
+You are now the strict editor of the story below. Check it as a first-time viewer:
+- Does every line follow from the one before? Would a ten-year-old understand it at once?
+- Is the last line a real, logical, funny surprise that the earlier lines set up?
+- Does anyone get beaten or humiliated? Threatening with a chappal is fine; hitting is not.
+- Do the picture, props and speaker match each line? Is the Hindi natural when spoken aloud?
+Fix every weakness, replacing the plot if the twist does not work. Keep to all the rules and the
+allowed values above. Output only the full final JSON.
+Story: """
+
+
 def write(trends: list[dict], used: list[str], ask=ask) -> dict:
-    base = text = prompt(trends, used)
-    for _ in range(3):
+    base = prompt(trends, used)
+    story = _valid(base, ask, 3)
+    if not story:
+        raise YouTubeError("No usable story after 3 tries")
+    print("Draft:", story["title"])
+    edited = _valid(base + EDITOR + json.dumps(story, ensure_ascii=False), ask, 2)
+    if not edited:
+        raise YouTubeError("The editor step gave no usable story")
+    return edited
+
+
+def _valid(base: str, ask, tries: int) -> dict | None:
+    text = base
+    for _ in range(tries):
         raw = ask(text)
         try:
             story = json.loads(raw)
@@ -181,4 +204,4 @@ def write(trends: list[dict], used: list[str], ask=ask) -> dict:
             return story
         print("Story rejected:", "; ".join(problems))
         text = f"{base}\nYour last answer had problems. Fix them all and output the full JSON.\nProblems: {problems}\nLast answer: {raw}"
-    raise YouTubeError("No usable story after 3 tries")
+    return None

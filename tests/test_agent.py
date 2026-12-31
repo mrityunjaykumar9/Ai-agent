@@ -136,6 +136,12 @@ class Story(unittest.TestCase):
                 writer.ask("x", env)
             self.assertEqual(send.call_count, 1)
 
+    def test_write_fixes_then_edits(self):
+        good = example()
+        final = {**good, "title": "नया"}
+        replies = iter(["not json", json.dumps(good), json.dumps(final)])
+        self.assertEqual(writer.write([], [], lambda _: next(replies))["title"], "नया")
+
     def test_briefs_vary(self):
         self.assertGreater(len({writer.brief() for _ in range(20)}), 15)
 
