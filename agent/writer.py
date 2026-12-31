@@ -1,6 +1,7 @@
 """Write an original Hindi story as JSON that video/cast.js can animate (Gemini free tier)."""
 import json
 import os
+import random
 import re
 import time
 import urllib.request
@@ -28,6 +29,18 @@ PROPS = ("laddoo", "mobile", "danda", "chappal", "matka", "kela", "aam", "roti",
 EFFECTS = ("taare", "dhool", "sawaal", "dil", "paisa_baarish", "baarish")
 SFX = ("hiss", "slide", "sting", "wobble", "pop", "stretch", "boing", "ting", "thud")
 CAMERAS = ("wide", "close", "pull")
+THEMES = ("a clever plan that backfires", "a silly misunderstanding", "someone lazy gets a surprise", "a lost thing",
+          "a contest nobody should win", "a fake expert", "school or exams", "a wedding or party", "bargaining in the market",
+          "phone or internet trouble", "rain ruins everything", "a kind act with a funny result", "a secret that gets out",
+          "an animal who behaves like a human boss", "a scary noise at night", "food that everybody wants",
+          "a small job that becomes huge", "two rivals forced to work together")
+
+
+def brief(rng=random) -> str:
+    """Random ingredients, so that videos do not all come out alike."""
+    cast, places = rng.sample(sorted(CAST), 3), rng.sample([s for s in SETTINGS if s != "drama"], 2)
+    return (f"Theme: {rng.choice(THEMES)}. Main characters: {cast[0]} and {cast[1]}, and maybe {cast[2]}. "
+            f"Use both of these settings: {places[0]} and {places[1]}.")
 
 
 def example() -> dict:
@@ -89,7 +102,9 @@ def _check(s) -> list[str]:
 def prompt(trends: list[dict], used: list[str]) -> str:
     return f"""You write hilarious 25-35 second Hindi cartoon Shorts for Indian families.
 
-Write ONE new, original story. First think of five different ideas privately and keep the funniest.
+Write ONE new, original story from this brief:
+{brief()}
+First think of five different ideas privately and keep the funniest.
 
 What makes it work:
 - Line 1 is the hook: something absurd is already happening. No introductions.

@@ -182,7 +182,8 @@ function draw(t, T) {
   const shake = shot.shake && u < .7 ? Math.sin(u * 62) * .014 * (1 - u / .7) : 0;
   camera(close ? lerp(540, fx, .92) : 540, close ? headY + 110 : 1010, z, shake, () => {
     setting(shot.setting, t);
-    A.forEach((a, j) => perform(a, xs[j], floor, s, u, d, t, a.who === last.who ? open : 0, n === 1 ? 1 : j === 0 ? -1 : j === n - 1 ? 1 : -1));
+    // whoever falls is drawn last, in front of the others
+    [...A.keys()].sort((p, q) => (A[p].action === 'girna') - (A[q].action === 'girna')).forEach(j => { const a = A[j]; perform(a, xs[j], floor, s, u, d, t, a.who === last.who ? open : 0, n === 1 ? 1 : j === 0 ? -1 : j === n - 1 ? 1 : -1); });
     if (shot.effect) effect(shot.effect, fx, headY - 190 * s, u, t);
   });
   if (shot.shake && u < .1) { g.fillStyle = `rgba(255,255,255,${.8 - u * 8})`; g.fillRect(0, 0, W, H); }

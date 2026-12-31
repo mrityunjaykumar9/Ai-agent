@@ -136,6 +136,9 @@ class Story(unittest.TestCase):
                 writer.ask("x", env)
             self.assertEqual(send.call_count, 1)
 
+    def test_briefs_vary(self):
+        self.assertGreater(len({writer.brief() for _ in range(20)}), 15)
+
     def test_catches_bad_stories(self):
         s = example()
         s["lines"][0]["shot"]["actors"][0]["who"] = "batman"
