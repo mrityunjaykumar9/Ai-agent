@@ -29,7 +29,7 @@ def main(work: str, story_path: str | None = None, env=os.environ) -> int:
         return 0
     yt = YouTube(env)
     videos = yt.recent_videos()
-    ok, why = may_upload(max(slot or now, now), [v["live"] for v in videos], tz)
+    ok, why = may_upload(max(slot or now, now), [v["live"] for v in videos if v["live"]], tz)
     print(f"Slot: {slot or 'none (private upload)'}; {why}")
     if not ok and not dry:
         return 0

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from unittest import mock
 from zoneinfo import ZoneInfo
 
-from agent import youtube
+from agent import writer, youtube
 from agent.research import seconds, trending
 from agent.schedule import SLOT_HOURS, may_upload, next_slot
 from agent.writer import check, example
@@ -88,6 +88,17 @@ class Upload(unittest.TestCase):
         self.assertIsNone(video)
         self.assertEqual(len(sent), 1)  # token only
 
+    def test_private_tests_do_not_count(self):
+        def v(title, privacy, at=None):
+            return {"snippet": {"title": title, "publishedAt": "2026-01-01T00:00:00Z"},
+                    "status": {"privacyStatus": privacy, **({"publishAt": at} if at else {})}}
+        yt = object.__new__(youtube.YouTube)
+        yt.channel = lambda: {"contentDetails": {"relatedPlaylists": {"uploads": "u"}}}
+        item = {"snippet": {"resourceId": {"videoId": "x"}}}
+        yt.get = mock.Mock(side_effect=[{"items": [item]}, {"items": [
+            v("test", "private"), v("sched", "private", "2026-01-02T00:00:00Z"), v("pub", "public")]}])
+        self.assertEqual([x["live"] and x["live"].day for x in yt.recent_videos()], [None, 2, 1])
+
     def test_missing_secret(self):
         with self.assertRaisesRegex(youtube.YouTubeError, "YT_CLIENT_ID"):
             youtube.YouTube({})
@@ -112,6 +123,18 @@ class Research(unittest.TestCase):
 class Story(unittest.TestCase):
     def test_example_is_valid(self):
         self.assertEqual(check(example()), [])
+
+    def test_retries_when_busy_but_not_on_bad_key(self):
+        good = ({}, b'{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}')
+        env = {"GEMINI_API_KEY": "k"}
+        with mock.patch.object(writer.time, "sleep"), mock.patch.object(writer, "_send") as send:
+            send.side_effect = [youtube.YouTubeError("HTTP 503: busy"), TimeoutError(), good]
+            self.assertEqual(writer.ask("x", env), "ok")
+            send.reset_mock()
+            send.side_effect = [youtube.YouTubeError("HTTP 400: bad key"), good]
+            with self.assertRaises(youtube.YouTubeError):
+                writer.ask("x", env)
+            self.assertEqual(send.call_count, 1)
 
     def test_catches_bad_stories(self):
         s = example()

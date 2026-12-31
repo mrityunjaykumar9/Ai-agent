@@ -63,7 +63,10 @@ class YouTube:
         return items[0]
 
     def recent_videos(self) -> list[dict]:
-        """The channel's latest videos, manual uploads included: title and go-live time."""
+        """The channel's latest videos, manual uploads included: title and go-live time.
+
+        The time is None for private videos that are not scheduled, such as tests.
+        """
         playlist = self.channel()["contentDetails"]["relatedPlaylists"]["uploads"]
         try:
             data = self.get("playlistItems", part="snippet", playlistId=playlist, maxResults=50)
@@ -75,12 +78,16 @@ class YouTube:
         if not ids:
             return []
         videos = self.get("videos", part="snippet,status", id=",".join(ids))["items"]
-        return [{"title": v["snippet"]["title"],
-                 "live": parse_time(v["status"].get("publishAt") or v["snippet"]["publishedAt"])}
-                for v in videos]
+        out = []
+        for v in videos:
+            when = v["status"].get("publishAt")
+            if not when and v["status"]["privacyStatus"] != "private":
+                when = v["snippet"]["publishedAt"]
+            out.append({"title": v["snippet"]["title"], "live": when and parse_time(when)})
+        return out
 
     def recent_uploads(self) -> list[datetime]:
-        return [v["live"] for v in self.recent_videos()]
+        return [v["live"] for v in self.recent_videos() if v["live"]]
 
     def upload(self, path: str, title: str, description: str, tags: list[str],
                tz: str, publish_at: datetime | None = None) -> dict:

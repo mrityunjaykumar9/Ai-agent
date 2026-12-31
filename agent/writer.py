@@ -2,12 +2,14 @@
 import json
 import os
 import re
+import time
 import urllib.request
 from pathlib import Path
 
 from .youtube import YouTubeError, _send
 
-MODEL = "gemini-3.6-flash"
+MODELS = ("gemini-3.6-flash", "gemini-3-flash-preview")  # second one is the backup
+WAITS = (0, 5, 30, 60, 120, 180)  # seconds before each try when Google is busy
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 ROOT = Path(__file__).parent.parent / "video"
 
@@ -133,9 +135,20 @@ def ask(text: str, env=os.environ) -> str:
         raise YouTubeError("Missing secret GEMINI_API_KEY (see docs/CONNECT_GEMINI.md)")
     body = json.dumps({"contents": [{"parts": [{"text": text}]}],
                        "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}})
-    url = URL.format(env.get("GEMINI_MODEL") or MODEL)
-    _, raw = _send(urllib.request.Request(url, data=body.encode(), headers={
-        "Content-Type": "application/json", "x-goog-api-key": key}), timeout=180)
+    models = (env.get("GEMINI_MODEL") or MODELS[0], MODELS[1])
+    for i, wait in enumerate(WAITS):
+        time.sleep(wait)
+        model = models[i % 2]
+        try:
+            _, raw = _send(urllib.request.Request(URL.format(model), data=body.encode(), headers={
+                "Content-Type": "application/json", "x-goog-api-key": key}), timeout=180)
+            break
+        except (YouTubeError, OSError) as e:
+            print(f"{model} did not answer: {str(e)[:300]}")
+            # busy, out of quota, unknown model or a network problem: try the other one
+            busy = isinstance(e, OSError) or re.match(r"HTTP (404|429|5\d\d)", str(e))
+            if not busy or i == len(WAITS) - 1:
+                raise YouTubeError(f"Gemini failed: {e}") from e
     parts = json.loads(raw)["candidates"][0].get("content", {}).get("parts", [])
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
