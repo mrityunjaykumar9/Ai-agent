@@ -1,8 +1,9 @@
-// usage: node render.js story.js timing.json out_dir [seconds,seconds,...]
+// usage: node render.js story.json timing.json out_dir [seconds,seconds,...]
+// Uses story.js next to the JSON if there is one (hand-animated), otherwise cast.js.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const [story, timingFile, out, only] = process.argv.slice(2);
-const FPS = 30, WORKERS = 4;
+const FPS = 30, WORKERS = 4, own = story.replace(/json$/, 'js');
 (async () => {
   const timing = JSON.parse(fs.readFileSync(timingFile));
   fs.mkdirSync(out, { recursive: true });
@@ -15,8 +16,8 @@ const FPS = 30, WORKERS = 4;
     page.on('pageerror', e => { console.error(e); process.exit(1); });
     await page.setContent('<canvas id="c" width="1080" height="1920"></canvas>');
     await page.addScriptTag({ path: path.join(__dirname, 'engine.js') });
-    await page.addScriptTag({ path: story });
-    await page.evaluate(T => { window.T = T; }, timing.lines);
+    await page.evaluate(([T, S, D]) => { window.T = T; window.STORY = S; window.DURATION = D; }, [timing.lines, JSON.parse(fs.readFileSync(story)), timing.duration]);
+    await page.addScriptTag({ path: fs.existsSync(own) ? own : path.join(__dirname, 'cast.js') });
     while (next < frames.length) {
       const f = frames[next++];
       const b64 = await page.evaluate(t => { g.setTransform(1, 0, 0, 1, 0, 0); draw(t, window.T); return cv.toDataURL('image/jpeg', .93).slice(23); }, f / FPS);

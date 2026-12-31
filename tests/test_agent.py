@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo
 
 from agent import youtube
 from agent.research import seconds, trending
-from agent.schedule import SLOT_HOURS, may_upload
+from agent.schedule import SLOT_HOURS, may_upload, next_slot
+from agent.writer import check, example
 
 TZ = "Asia/Kolkata"
 ENV = dict.fromkeys(youtube.SECRETS, "x")
@@ -33,10 +34,17 @@ class Schedule(unittest.TestCase):
 
     def test_gap(self):
         self.assertFalse(may_upload(at(10), [at(8)], TZ)[0])
+        self.assertFalse(may_upload(at(10), [at(12)], TZ)[0])  # one already scheduled
+
+    def test_next_slot(self):
+        for t, want in ((at(6, 47), 8), (at(9, 20), 8), (at(9, 40), 12), (at(18, 47), 20),
+                        (at(22), None), (at(2), None), (at(5, 40), 8)):
+            got = next_slot(t.astimezone(timezone.utc), TZ)
+            self.assertEqual(got and got.hour, want, t)
 
 
 class Upload(unittest.TestCase):
-    def run_upload(self, allowed):
+    def run_upload(self, allowed, publish_at=None):
         sent = []
 
         def send(req, timeout=60):
@@ -56,7 +64,7 @@ class Upload(unittest.TestCase):
                  mock.patch.object(youtube.YouTube, "recent_uploads", return_value=[]):
                 yt = youtube.YouTube(ENV)
                 try:
-                    return yt.upload(p, "T", "D", ["a"], TZ), sent
+                    return yt.upload(p, "T", "D", ["a"], TZ, publish_at), sent
                 except youtube.YouTubeError:
                     return None, sent
 
@@ -65,6 +73,15 @@ class Upload(unittest.TestCase):
         self.assertEqual(video["id"], "v")
         self.assertEqual(json.loads(sent[1].data)["status"]["privacyStatus"], "private")
         self.assertEqual(sent[2].get_header("Content-length"), "3")
+
+    def test_schedules_future_and_publishes_late_slot(self):
+        now = datetime.now(timezone.utc)
+        status = json.loads(self.run_upload(True, now + timedelta(hours=1))[1][1].data)["status"]
+        self.assertEqual(status["privacyStatus"], "private")
+        self.assertIn("publishAt", status)
+        status = json.loads(self.run_upload(True, now - timedelta(minutes=20))[1][1].data)["status"]
+        self.assertEqual(status["privacyStatus"], "public")
+        self.assertNotIn("publishAt", status)
 
     def test_blocked_upload_sends_nothing(self):
         video, sent = self.run_upload(False)
@@ -90,6 +107,22 @@ class Research(unittest.TestCase):
         yt.get.side_effect = [{"items": [{"id": {"videoId": "x"}}]}, {"items": [
             v("old", 100, 1000, "PT30S"), v("fast", 10, 900, "PT30S"), v("long", 10, 9999, "PT3M")]}]
         self.assertEqual([x["id"] for x in trending(yt, "q", now)], ["fast", "old"])
+
+
+class Story(unittest.TestCase):
+    def test_example_is_valid(self):
+        self.assertEqual(check(example()), [])
+
+    def test_catches_bad_stories(self):
+        s = example()
+        s["lines"][0]["shot"]["actors"][0]["who"] = "batman"
+        s["lines"][1]["text"] = "hello there"
+        s["lines"][2]["who"] = "sher"
+        text = " ".join(check(s))
+        for word in ("batman", "Devanagari", "sher"):
+            self.assertIn(word, text)
+        self.assertTrue(check({"title": "x"}))
+        self.assertTrue(check([1]))
 
 
 if __name__ == "__main__":

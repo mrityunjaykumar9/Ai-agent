@@ -102,7 +102,8 @@ def main(story, work):
         a, b = (int(lines[stop][k] * R) for k in ("start", "end"))
         gain = np.interp(np.arange(len(music)), [a - R // 10, a, b, b + R // 5], [1, 0, 0, 1])
         music *= gain
-    for name, line, offset in story.get("sfx", []):
+    cues = story.get("sfx") or [[ln["sfx"], ln["id"], -0.1] for ln in story["lines"] if ln.get("sfx")]
+    for name, line, offset in cues:
         x = effect(name)
         put(sfx, x / np.abs(x).max(), lines[line]["start"] + offset)
 

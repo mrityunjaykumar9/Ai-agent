@@ -81,13 +81,13 @@ function snakeHead(x, y, { s = 1, rot = 0, mouth = 0, mood = 'evil', t = 0, dir 
       shape('#7a1f3d', c => c.ellipse(52, 34, 52, 8 + 34 * mouth, .05, 0, 7));
       oval(52, 40 + 22 * mouth, 28, 10 * mouth + 1, '#ff7a90', 0);
       if (mood !== 'cry') [28, 76].forEach(fx => poly([[fx - 8, 26 - 24 * mouth], [fx + 8, 26 - 24 * mouth], [fx, 40 - 8 * mouth]], '#fff', 4));
-    } else shape(null, c => mood === 'evil' ? (c.moveTo(0, 30), c.quadraticCurveTo(70, 66, 118, 14)) : (c.moveTo(8, 50), c.quadraticCurveTo(60, 14, 112, 42)), 7);
+    } else shape(null, c => mood === 'evil' || mood === 'happy' ? (c.moveTo(0, 30), c.quadraticCurveTo(70, 66, 118, 14)) : (c.moveTo(8, 50), c.quadraticCurveTo(60, 14, 112, 42)), 7);
     const b = blinkAt(t, 1), big = mood === 'shock' || mood === 'cry';
     [[-12, -48], [66, -48]].forEach(([ex, ey], i) => {
       const r = big ? 40 : 33;
       if (b >= .5) shape(null, c => { c.moveTo(ex - r, ey); c.quadraticCurveTo(ex, ey + 20, ex + r, ey); }, 9);
       else { oval(ex, ey, r, r * (1 - b) + 2, '#fff'); oval(ex + (big ? 0 : 9), ey + 4, big ? 10 : 15, big ? 10 : 18, '#2a1830', 0); oval(ex + (big ? 3 : 14), ey - 4, 5, 5, '#fff', 0); }
-      const tilt = mood === 'evil' ? (i ? -14 : 14) : (i ? 16 : -16);
+      const tilt = mood === 'happy' ? 0 : mood === 'evil' ? (i ? -14 : 14) : (i ? 16 : -16);
       line([[ex - 32, ey - r - 14 - tilt], [ex + 32, ey - r - 14 + tilt]], INK, 11);
     });
     if (mood === 'cry') [-26, 80].forEach((q, i) => { const k = (t * 1.8 + i * .5) % 1; oval(q, -10 + k * 120, 9, 14, '#7fd6ff', 4); });

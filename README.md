@@ -4,19 +4,20 @@ Researches trending Shorts, makes a short animated video, and uploads it to YouT
 
 | Part | Status |
 | --- | --- |
-| YouTube connection and upload (`agent/youtube.py`) | Written; not yet run against a real channel |
-| Posting rules (`agent/schedule.py`) | Done: 08:00, 12:00, 16:00, 20:00; max 4 a day; never 12am-6am |
-| Trend research (`agent/research.py`) | Written; not yet run against a real channel |
-| Cartoon maker (`video/`) | One hand-written Hindi sample; the agent does not write its own stories yet |
-| Automatic schedule | Not started; nothing posts by itself yet |
+| YouTube connection and upload (`agent/youtube.py`) | Connection tested on the real channel |
+| Posting rules (`agent/schedule.py`) | 08:00, 12:00, 16:00, 20:00; max 4 a day; never 12am-6am |
+| Trend research (`agent/research.py`) | Tested on live data |
+| Story writer (`agent/writer.py`) | Needs `GEMINI_API_KEY` |
+| Cartoon maker (`video/`) | Turns a story JSON into a finished video |
+| Automatic posting (`.github/workflows/post-video.yml`) | Off until the variable `POST_MODE` is `auto` and the code is on `main` |
 
-Start with [docs/CONNECT_YOUTUBE.md](docs/CONNECT_YOUTUBE.md). Uploads are private by default.
+Setup: [YouTube](docs/CONNECT_YOUTUBE.md), then [the story writer](docs/CONNECT_GEMINI.md).
 
-Make the sample: install `video/requirements.txt`, unpack the `vits-piper-hi_IN-*-medium` voices
-from the [sherpa-onnx tts-models release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models),
-then run `video/make.sh dadi_ki_rassi <voices folder> <output folder>` (needs ffmpeg and Playwright).
+**To stop all posting:** delete the `POST_MODE` variable in Settings > Secrets and variables > Actions.
 
-**Voice licences:** the `pratham` and `priyamvada` voices are marked non-commercial (CC BY-NC-SA).
-Replace them, and check the licence of `rohan`, before posting on a channel that earns money.
+Make a video by hand: install `video/requirements.txt`, unpack
+[kokoro-multi-lang-v1_0](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) into a folder,
+then run `video/make.sh video/stories/bandar_ka_mobile.json <voices folder> <output folder>`
+(needs ffmpeg and Playwright). The voices are Kokoro, Apache 2.0, so commercial use is allowed.
 
 Run the tests: `python -m unittest`

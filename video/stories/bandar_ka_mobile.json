@@ -1,0 +1,25 @@
+{
+  "title": "बंदर ने मोबाइल चुराया 😂🐒",
+  "description": "चिंटू का मोबाइल बंदर ले गया... फिर जो हुआ, हँसी नहीं रुकेगी!",
+  "tags": ["hindi cartoon", "funny animation", "comedy shorts"],
+  "lines": [
+    {"id": "l1", "who": "narrator", "text": "इस बंदर ने चिंटू का मोबाइल चुरा लिया!", "gap": 0.25, "sfx": "sting",
+     "shot": {"setting": "drama", "camera": "close", "shake": true, "actors": [{"who": "bandar", "mood": "sly", "action": "uthana", "prop": "mobile"}]}},
+    {"id": "l2", "who": "chintu", "text": "अरे! मेरा फ़ोन वापस कर!", "gap": 0.25, "sfx": "pop",
+     "shot": {"setting": "ped", "camera": "wide", "actors": [{"who": "chintu", "mood": "angry", "action": "kudna"}, {"who": "bandar", "mood": "sly", "action": "naachna", "prop": "mobile"}]}},
+    {"id": "l3", "who": "narrator", "text": "चिंटू ने केला दिया। बंदर नहीं माना।", "gap": 0.25, "sfx": "wobble",
+     "shot": {"setting": "ped", "camera": "wide", "actors": [{"who": "chintu", "mood": "happy", "action": "uthana", "prop": "kela"}, {"who": "bandar", "mood": "angry", "action": "", "prop": "mobile"}]}},
+    {"id": "l4", "who": "narrator", "text": "लड्डू दिया। फिर भी नहीं माना।", "gap": 0.3, "sfx": "wobble",
+     "shot": {"setting": "ped", "camera": "pull", "actors": [{"who": "chintu", "mood": "sad", "action": "uthana", "prop": "laddoo"}, {"who": "bandar", "mood": "sleepy", "action": "", "prop": "mobile"}]}},
+    {"id": "l5", "who": "narrator", "text": "तभी फ़ोन पर मम्मी का कॉल आया!", "gap": 0.3, "sfx": "ting",
+     "shot": {"setting": "ped", "camera": "close", "effect": "sawaal", "actors": [{"who": "bandar", "mood": "shock", "action": "uthana", "prop": "mobile"}]}},
+    {"id": "l6", "who": "mummy", "text": "कहाँ है तू? घर आ, आज चप्पल से बात होगी!", "gap": 0.35, "sfx": "sting",
+     "shot": {"setting": "ghar", "camera": "close", "shake": true, "actors": [{"who": "mummy", "mood": "angry", "action": "uthana", "prop": "chappal"}]}},
+    {"id": "l7", "who": "narrator", "text": "बंदर काँपने लगा।", "gap": 0.3, "sfx": "stretch",
+     "shot": {"setting": "ped", "camera": "close", "actors": [{"who": "bandar", "mood": "shock", "action": "kaanpna"}]}},
+    {"id": "l8", "who": "bandar", "text": "ले भाई, अपना फ़ोन! तेरी मम्मी से तो मेरी मम्मी अच्छी है!", "gap": 0.35, "sfx": "slide",
+     "shot": {"setting": "ped", "camera": "wide", "actors": [{"who": "chintu", "mood": "happy", "action": ""}, {"who": "bandar", "mood": "cry", "action": "uthana", "prop": "mobile"}]}},
+    {"id": "l9", "who": "narrator", "text": "लेकिन पीछे बंदर की मम्मी भी खड़ी थी... चप्पल लेकर!", "gap": 1.4, "sfx": "thud",
+     "shot": {"setting": "ped", "camera": "wide", "effect": "dhool", "focus": 1, "actors": [{"who": "chintu", "mood": "happy", "action": "hasna"}, {"who": "bandar", "mood": "shock", "action": "kaanpna"}, {"who": "bandar", "mood": "angry", "action": "uthana", "prop": "chappal"}]}}
+  ]
+}

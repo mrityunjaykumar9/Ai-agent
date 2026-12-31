@@ -3,3 +3,6 @@ __pycache__/
 .env
 client_secret*.json
 *.mp4
+voices/
+out/
+node_modules/

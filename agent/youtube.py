@@ -4,7 +4,7 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .schedule import may_upload
 
@@ -62,8 +62,8 @@ class YouTube:
             raise YouTubeError("This Google account has no YouTube channel.")
         return items[0]
 
-    def recent_uploads(self) -> list[datetime]:
-        """Upload times of the channel's latest videos, manual uploads included."""
+    def recent_videos(self) -> list[dict]:
+        """The channel's latest videos, manual uploads included: title and go-live time."""
         playlist = self.channel()["contentDetails"]["relatedPlaylists"]["uploads"]
         try:
             data = self.get("playlistItems", part="snippet", playlistId=playlist, maxResults=50)
@@ -71,22 +71,40 @@ class YouTube:
             if "playlistNotFound" in str(e):  # channel with no uploads yet
                 return []
             raise
-        return [parse_time(i["snippet"]["publishedAt"]) for i in data.get("items", [])]
+        ids = [i["snippet"]["resourceId"]["videoId"] for i in data.get("items", [])]
+        if not ids:
+            return []
+        videos = self.get("videos", part="snippet,status", id=",".join(ids))["items"]
+        return [{"title": v["snippet"]["title"],
+                 "live": parse_time(v["status"].get("publishAt") or v["snippet"]["publishedAt"])}
+                for v in videos]
+
+    def recent_uploads(self) -> list[datetime]:
+        return [v["live"] for v in self.recent_videos()]
 
     def upload(self, path: str, title: str, description: str, tags: list[str],
-               tz: str, privacy: str = "private", synthetic: bool = False) -> dict:
-        """Upload one Short. Always enforces the posting rules first.
+               tz: str, publish_at: datetime | None = None) -> dict:
+        """Upload one Short as private. Always enforces the posting rules first.
+
+        With `publish_at`, YouTube makes it public at that time (at once if it has passed).
 
         A failed upload is not retried: a retry could post the same video twice.
         """
-        ok, why = may_upload(datetime.now(timezone.utc), self.recent_uploads(), tz)
+        now = datetime.now(timezone.utc)
+        live = max(publish_at or now, now)
+        ok, why = may_upload(live, self.recent_uploads(), tz)
         if not ok:
             raise YouTubeError(f"Upload blocked: {why}")
+        status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
+                  "containsSyntheticMedia": False}  # cartoons are not realistic media
+        if publish_at and live - now > timedelta(minutes=5):
+            status["publishAt"] = live.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        elif publish_at:
+            status["privacyStatus"] = "public"
         meta = json.dumps({
             "snippet": {"title": title[:100], "description": description, "tags": tags,
                         "categoryId": "1"},  # Film & Animation
-            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False,
-                       "containsSyntheticMedia": synthetic},
+            "status": status,
         }).encode()
         headers, _ = _send(urllib.request.Request(
             f"{UPLOAD}?uploadType=resumable&part=snippet,status", data=meta,
@@ -99,6 +117,6 @@ class YouTube:
                          "Content-Length": str(os.path.getsize(path))}), timeout=600)
         video = json.loads(raw)
         got = video["status"]["privacyStatus"]
-        if got != privacy:
-            print(f"WARNING: asked for {privacy}, YouTube set {got}")
+        if got != status["privacyStatus"]:
+            print(f"WARNING: asked for {status['privacyStatus']}, YouTube set {got}")
         return video
