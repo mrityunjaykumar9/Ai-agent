@@ -20,8 +20,8 @@ concurrency:
   group: post-video
 jobs:
   post:
-    # Scheduled runs do nothing until the POST_MODE variable is set to auto
-    if: github.event_name == 'workflow_dispatch' || vars.POST_MODE == 'auto'
+    # Scheduled runs do nothing until the POST_MODE variable is set to auto or review
+    if: github.event_name == 'workflow_dispatch' || vars.POST_MODE == 'auto' || vars.POST_MODE == 'review'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

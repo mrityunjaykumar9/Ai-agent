@@ -125,7 +125,7 @@ function setting(name, t) {
 }
 
 // ---------- acting ----------
-function act(a, u, d, t, side) {
+function act(a, u, d, t, side, alone) {
   const o = { dx: 0, dy: 0, rot: 0, walk: 0, L: [-165, -270], R: [165, -270] }, e = ease(prog(u, 0, .9)), from = side < 0 ? -900 : 900;
   if (a === 'aana') { o.dx = from * (1 - e); o.walk = e < 1 ? u * 16 : 0; }
   if (a === 'jaana') { const k = ease(prog(u, d * .35, d)); o.dx = from * k; o.walk = k > 0 ? u * 16 : 0; }
@@ -134,15 +134,15 @@ function act(a, u, d, t, side) {
   if (a === 'naachna') { o.rot = Math.sin(t * 8) * .11; o.dy = -Math.abs(Math.sin(t * 8)) * 40; o.L = [-215, -430 - Math.sin(t * 8) * 150]; o.R = [215, -430 + Math.sin(t * 8) * 150]; }
   if (a === 'kaanpna') { o.dx = Math.sin(t * 48) * 9; o.L = [-85, -430]; o.R = [85, -430]; }
   if (a === 'girna') { const k = bounce(prog(u, .25, .95)); o.rot = side * -1.45 * k; o.dx = side * 200 * k; o.dy = -110 * k; o.L = [-230, -480]; o.R = [230, -480]; }
-  if (a === 'ishara') o.R = [side > 0 ? -290 : 290, -430 + Math.sin(t * 7) * 14];
+  if (a === 'ishara') o.R = [side > 0 && !alone ? -290 : 290, -430 + Math.sin(t * 7) * 14];
   if (a === 'uthana') { const k = back(prog(u, .1, .5)); o.R = [lerp(165, 225, k), lerp(-270, -540, k)]; }
   if (a === 'hasna') { o.rot = Math.sin(t * 15) * .05; o.L = [-60, -250]; o.R = [60, -250]; o.dy = -Math.abs(Math.sin(t * 15)) * 14; }
   if (a === 'sochna') { o.R = [75, -455]; o.rot = .05; }
   if (a === 'sona') { o.rot = Math.sin(t * 1.5) * .04; o.dy = Math.sin(t * 1.5) * 8; }
   return o;
 }
-function perform(a, x, y, s, u, d, t, mouth, side) {
-  const o = act(a.action, u, d, t, side); let mood = a.mood || 'happy';
+function perform(a, x, y, s, u, d, t, mouth, side, alone) {
+  const o = act(a.action, u, d, t, side, alone); let mood = a.mood || 'happy';
   if (a.action === 'sona') mood = 'sleepy';
   const m = mood === 'sleepy' ? mouth * .5 : mouth;
   if (a.action !== 'girna') oval(x + o.dx, y + 4, 175 * s, 28 * s, '#00000030', 0);
@@ -183,7 +183,7 @@ function draw(t, T) {
   camera(close ? lerp(540, fx, .92) : 540, close ? headY + 110 : 1010, z, shake, () => {
     setting(shot.setting, t);
     // whoever falls is drawn last, in front of the others
-    [...A.keys()].sort((p, q) => (A[p].action === 'girna') - (A[q].action === 'girna')).forEach(j => { const a = A[j]; perform(a, xs[j], floor, s, u, d, t, a.who === last.who ? open : 0, n === 1 ? 1 : j === 0 ? -1 : j === n - 1 ? 1 : -1); });
+    [...A.keys()].sort((p, q) => (A[p].action === 'girna') - (A[q].action === 'girna')).forEach(j => { const a = A[j]; perform(a, xs[j], floor, s, u, d, t, a.who === last.who ? open : 0, n === 1 ? 1 : j === 0 ? -1 : j === n - 1 ? 1 : -1, n === 1); });
     if (shot.effect) effect(shot.effect, fx, headY - 190 * s, u, t);
   });
   if (shot.shake && u < .1) { g.fillStyle = `rgba(255,255,255,${.8 - u * 8})`; g.fillRect(0, 0, W, H); }

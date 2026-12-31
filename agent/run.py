@@ -1,8 +1,8 @@
 """Make and upload one video.
 
 usage: python -m agent.run WORK_DIR [story.json]
-POST_MODE=auto schedules it to go public at the next slot. Anything else uploads it as
-private, for you to review. DRY_RUN=1 makes the video without uploading.
+POST_MODE=auto schedules it to go public at the next slot. POST_MODE=review uploads one
+private video per slot for you to publish. Anything else uploads it as private at once. DRY_RUN=1 makes the video without uploading.
 """
 import json
 import os
@@ -23,13 +23,18 @@ def main(work: str, story_path: str | None = None, env=os.environ) -> int:
     out, tz = Path(work), env["CHANNEL_TIMEZONE"]
     auto, dry = env.get("POST_MODE") == "auto", env.get("DRY_RUN") == "1"
     now = datetime.now(timezone.utc)
-    slot = next_slot(now, tz) if auto else None
-    if auto and not slot:
+    review = env.get("POST_MODE") == "review"
+    slot = next_slot(now, tz) if auto or review else None
+    if (auto or review) and not slot:
         print("No posting slot near this time; nothing to do")
         return 0
     yt = YouTube(env)
     videos = yt.recent_videos()
-    ok, why = may_upload(max(slot or now, now), [v["live"] for v in videos if v["live"]], tz)
+    if review:  # private videos have no go-live time, so count when they were added
+        slot, others = None, [v["added"] for v in videos]
+    else:
+        others = [v["live"] for v in videos if v["live"]]
+    ok, why = may_upload(max(slot or now, now), others, tz)
     print(f"Slot: {slot or 'none (private upload)'}; {why}")
     if not ok and not dry:
         return 0

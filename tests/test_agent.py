@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from unittest import mock
 from zoneinfo import ZoneInfo
 
-from agent import writer, youtube
+from agent import run, writer, youtube
 from agent.research import seconds, trending
 from agent.schedule import SLOT_HOURS, may_upload, next_slot
 from agent.writer import check, example
@@ -118,6 +118,35 @@ class Research(unittest.TestCase):
         yt.get.side_effect = [{"items": [{"id": {"videoId": "x"}}]}, {"items": [
             v("old", 100, 1000, "PT30S"), v("fast", 10, 900, "PT30S"), v("long", 10, 9999, "PT3M")]}]
         self.assertEqual([x["id"] for x in trending(yt, "q", now)], ["fast", "old"])
+
+
+class Run(unittest.TestCase):
+    def go(self, mode, videos, clock):
+        """Return the publish time passed to upload, or 'skipped'."""
+        yt = mock.Mock()
+        yt.recent_videos.return_value = videos
+        yt.upload.return_value = {"id": "v", "status": {}}
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "timing.json"), "w") as f:
+                json.dump({"duration": 30}, f)
+            story = str(writer.ROOT / "stories" / "bandar_ka_mobile.json")
+            env = {"CHANNEL_TIMEZONE": TZ, "VOICES_DIR": "v", "POST_MODE": mode}
+            with mock.patch.object(run, "YouTube", return_value=yt), \
+                 mock.patch.object(run.subprocess, "run"), mock.patch.object(run, "datetime") as dt:
+                dt.now.return_value = clock.astimezone(timezone.utc)
+                self.assertEqual(run.main(d, story, env), 0)
+        return yt.upload.call_args.args[5] if yt.upload.called else "skipped"
+
+    def test_modes(self):
+        private = [{"title": "a", "live": None, "added": at(6, 50)}]
+        scheduled = [{"title": "a", "live": at(8), "added": at(6, 50)}]
+        self.assertEqual(self.go("auto", [], at(6, 47)), at(8))
+        self.assertEqual(self.go("auto", scheduled, at(7, 27)), "skipped")  # backup run
+        self.assertEqual(self.go("auto", scheduled, at(10, 47)), at(12))
+        self.assertIsNone(self.go("review", [], at(6, 47)))
+        self.assertEqual(self.go("review", private, at(7, 27)), "skipped")
+        self.assertIsNone(self.go("review", private, at(10, 47)))
+        self.assertEqual(self.go("auto", [], at(2)), "skipped")
 
 
 class Story(unittest.TestCase):

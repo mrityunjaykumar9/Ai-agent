@@ -9,7 +9,7 @@ Researches trending Shorts, makes a short animated video, and uploads it to YouT
 | Trend research (`agent/research.py`) | Tested on live data |
 | Story writer (`agent/writer.py`) | Needs `GEMINI_API_KEY` |
 | Cartoon maker (`video/`) | Turns a story JSON into a finished video |
-| Automatic posting (`.github/workflows/post-video.yml`) | Off until the variable `POST_MODE` is `auto` and the code is on `main` |
+| Automatic posting (`.github/workflows/post-video.yml`) | Off until the variable `POST_MODE` is `review` (uploads private videos for you to publish) or `auto` (publishes by itself) |
 
 Setup: [YouTube](docs/CONNECT_YOUTUBE.md), then [the story writer](docs/CONNECT_GEMINI.md).
 
