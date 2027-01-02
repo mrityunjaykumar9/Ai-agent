@@ -8,6 +8,10 @@ on:
     inputs:
       story:
         description: Story file to use, for example video/stories/dadi_ki_rassi.json (empty = write a new one)
+      fill_now:
+        description: Fill the free slots now, as a scheduled run would
+        type: boolean
+        default: false
       dry_run:
         description: Make the video but do not upload it
         type: boolean
@@ -48,8 +52,8 @@ jobs:
         env:
           STORY: ${{ inputs.story }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
-          # Runs started by hand never publish; they upload as private
-          POST_MODE: ${{ github.event_name == 'schedule' && vars.POST_MODE || '' }}
+          # Runs started by hand upload as private, unless fill_now is ticked
+          POST_MODE: ${{ (github.event_name == 'schedule' || inputs.fill_now) && vars.POST_MODE || '' }}
           VOICES_DIR: voices
           CHANNEL_TIMEZONE: ${{ vars.CHANNEL_TIMEZONE }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
