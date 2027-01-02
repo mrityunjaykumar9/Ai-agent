@@ -169,6 +169,17 @@ function effect(name, x, y, u, t) {
   if (name === 'baarish') for (let i = 0; i < 90; i++) { const k = (t * 1.7 + rnd(i)) % 1, px = rnd(i + 40) * 1500 - 200; line([[px, k * 2300 - 200], [px - 14, k * 2300 - 130]], '#d8f3ffcc', 6); }
 }
 
+// Big captions, a few words at a time, for people watching without sound
+function caption(text, k) {
+  const words = text.split(' '), per = 4, size = Math.ceil(words.length / per);
+  const page = Math.min(size - 1, Math.floor(clamp(k) * size)), show = words.slice(page * per, page * per + per);
+  g.save(); g.font = "900 82px 'Noto Sans Devanagari', sans-serif"; g.textAlign = 'center'; g.lineJoin = 'round';
+  const rows = [''];
+  show.forEach(w => { const i = rows.length - 1, next = (rows[i] + ' ' + w).trim(); if (g.measureText(next).width > 920 && rows[i]) rows.push(w); else rows[i] = next; });
+  rows.forEach((r, i) => { g.lineWidth = 20; g.strokeStyle = INK; g.strokeText(r, 540, 300 + i * 112); g.fillStyle = '#fff36b'; g.fillText(r, 540, 300 + i * 112); });
+  g.restore();
+}
+
 // One line of the story = one shot
 function draw(t, T) {
   const L = STORY.lines, last = L.filter((l, i) => !i || t >= T[l.id].start - .12).pop(), i = L.indexOf(last);
@@ -186,5 +197,6 @@ function draw(t, T) {
     [...A.keys()].sort((p, q) => (A[p].action === 'girna') - (A[q].action === 'girna')).forEach(j => { const a = A[j]; perform(a, xs[j], floor, s, u, d, t, a.who === last.who ? open : 0, n === 1 ? 1 : j === 0 ? -1 : j === n - 1 ? 1 : -1, n === 1); });
     if (shot.effect) effect(shot.effect, fx, headY - 190 * s, u, t);
   });
+  if (f >= 0) caption(last.text, (t - talk.start) / (talk.end - talk.start));
   if (shot.shake && u < .1) { g.fillStyle = `rgba(255,255,255,${.8 - u * 8})`; g.fillRect(0, 0, W, H); }
 }

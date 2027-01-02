@@ -77,14 +77,16 @@ class YouTube:
         ids = [i["snippet"]["resourceId"]["videoId"] for i in data.get("items", [])]
         if not ids:
             return []
-        videos = self.get("videos", part="snippet,status", id=",".join(ids))["items"]
+        videos = self.get("videos", part="snippet,status,statistics", id=",".join(ids))["items"]
         out = []
         for v in videos:
             when = v["status"].get("publishAt")
             if not when and v["status"]["privacyStatus"] != "private":
                 when = v["snippet"]["publishedAt"]
             out.append({"title": v["snippet"]["title"], "live": when and parse_time(when),
-                        "added": parse_time(v["snippet"]["publishedAt"])})
+                        "added": parse_time(v["snippet"]["publishedAt"]),
+                        "views": int(v.get("statistics", {}).get("viewCount", 0)),
+                        "public": v["status"]["privacyStatus"] == "public"})
         return out
 
     def recent_uploads(self) -> list[datetime]:

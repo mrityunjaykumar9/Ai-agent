@@ -5,7 +5,7 @@ Researches trending Shorts, makes a short animated video, and uploads it to YouT
 | Part | Status |
 | --- | --- |
 | YouTube connection and upload (`agent/youtube.py`) | Connection tested on the real channel |
-| Posting rules (`agent/schedule.py`) | 08:00, 12:00, 16:00, 20:00; max 4 a day; never 12am-6am |
+| Posting rules (`agent/schedule.py`) | 08:00, 12:00, 16:00, 20:00; max 4 a day; never 12am-6am. Each run fills the next 24 hours |
 | Trend research (`agent/research.py`) | Tested on live data |
 | Story writer (`agent/writer.py`) | Needs `GEMINI_API_KEY` |
 | Cartoon maker (`video/`) | Turns a story JSON into a finished video |

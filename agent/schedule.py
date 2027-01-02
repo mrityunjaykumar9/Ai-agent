@@ -19,6 +19,19 @@ def next_slot(now: datetime, tz: str) -> datetime | None:
     return None
 
 
+def free_slots(now: datetime, uploads: list[datetime], tz: str) -> list[datetime]:
+    """Every slot in the next 24 hours that can still take a video."""
+    zone = ZoneInfo(tz)
+    today, taken, free = now.astimezone(zone).date(), list(uploads), []
+    for day in (today, today + timedelta(days=1)):
+        for hour in SLOT_HOURS:
+            slot = datetime.combine(day, time(hour), zone)
+            if timedelta(minutes=20) <= slot - now <= timedelta(hours=24) and may_upload(slot, taken, tz)[0]:
+                free.append(slot)
+                taken.append(slot)
+    return free
+
+
 def may_upload(now: datetime, uploads: list[datetime], tz: str) -> tuple[bool, str]:
     """Decide whether a video may go live at `now`, given when the others go live.
 

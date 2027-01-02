@@ -122,31 +122,37 @@ class Research(unittest.TestCase):
 
 class Run(unittest.TestCase):
     def go(self, mode, videos, clock):
-        """Return the publish time passed to upload, or 'skipped'."""
+        """Return the publish times passed to upload."""
         yt = mock.Mock()
         yt.recent_videos.return_value = videos
         yt.upload.return_value = {"id": "v", "status": {}}
-        with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, "timing.json"), "w") as f:
+
+        def fake_make(cmd, check):
+            with open(os.path.join(cmd[3], "timing.json"), "w") as f:
                 json.dump({"duration": 30}, f)
+        with tempfile.TemporaryDirectory() as d:
             story = str(writer.ROOT / "stories" / "bandar_ka_mobile.json")
             env = {"CHANNEL_TIMEZONE": TZ, "VOICES_DIR": "v", "POST_MODE": mode}
             with mock.patch.object(run, "YouTube", return_value=yt), \
-                 mock.patch.object(run.subprocess, "run"), mock.patch.object(run, "datetime") as dt:
+                 mock.patch.object(run.subprocess, "run", fake_make), mock.patch.object(run, "datetime") as dt:
                 dt.now.return_value = clock.astimezone(timezone.utc)
                 self.assertEqual(run.main(d, story, env), 0)
-        return yt.upload.call_args.args[5] if yt.upload.called else "skipped"
+        return [c.args[5] for c in yt.upload.call_args_list]
 
-    def test_modes(self):
+    def test_one_late_run_fills_the_next_day(self):
+        self.assertEqual(self.go("auto", [], at(23, 10)), [at(h, day=11) for h in SLOT_HOURS])
+        self.assertEqual(self.go("auto", [], at(13, 15)), [at(16), at(20), at(8, day=11), at(12, day=11)])
+
+    def test_filled_slots_are_left_alone(self):
+        full = [{"title": "a", "live": at(h, day=11), "added": at(23)} for h in SLOT_HOURS]
+        self.assertEqual(self.go("auto", full, at(23, 30)), [])
+        late = [{"title": "a", "live": at(13, 15), "added": at(13)}]
+        self.assertEqual(self.go("auto", late, at(14))[0], at(20))
+
+    def test_review(self):
         private = [{"title": "a", "live": None, "added": at(6, 50)}]
-        scheduled = [{"title": "a", "live": at(8), "added": at(6, 50)}]
-        self.assertEqual(self.go("auto", [], at(6, 47)), at(8))
-        self.assertEqual(self.go("auto", scheduled, at(7, 27)), "skipped")  # backup run
-        self.assertEqual(self.go("auto", scheduled, at(10, 47)), at(12))
-        self.assertIsNone(self.go("review", [], at(6, 47)))
-        self.assertEqual(self.go("review", private, at(7, 27)), "skipped")
-        self.assertIsNone(self.go("review", private, at(10, 47)))
-        self.assertEqual(self.go("auto", [], at(2)), "skipped")
+        self.assertEqual(self.go("review", [], at(6, 47)), [None])
+        self.assertEqual(self.go("review", private, at(7, 27)), [])
 
 
 class Story(unittest.TestCase):
@@ -170,6 +176,11 @@ class Story(unittest.TestCase):
         final = {**good, "title": "नया"}
         replies = iter(["not json", json.dumps(good), json.dumps(final)])
         self.assertEqual(writer.write([], [], lambda _: next(replies))["title"], "नया")
+
+    def test_study(self):
+        self.assertEqual(writer.study([], [], lambda _: '{"ideas": ["a"]}'), ["a"])
+        self.assertEqual(writer.study([], [], lambda _: "nonsense"), [])
+        self.assertIn("idea XYZ", writer.prompt([], [], "idea XYZ"))
 
     def test_briefs_vary(self):
         self.assertGreater(len({writer.brief() for _ in range(20)}), 15)

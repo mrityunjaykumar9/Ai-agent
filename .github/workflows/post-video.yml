@@ -1,11 +1,9 @@
 name: Make and post a video
 on:
   schedule:
-    # 6:47, 10:47, 14:47 and 18:47 India time: about an hour before the 8, 12, 4 and 8 o'clock
-    # slots. YouTube then publishes at the exact time. The second run is a backup and
-    # stops by itself if the first one worked.
-    - cron: "17 1,5,9,13 * * *"
-    - cron: "57 1,5,9,13 * * *"
+    # GitHub often starts these hours late or skips them. So each run fills every free slot of
+    # the next 24 hours, and YouTube publishes at the exact time. Extra runs do nothing.
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       story:
@@ -23,7 +21,7 @@ jobs:
     # Scheduled runs do nothing until the POST_MODE variable is set to auto or review
     if: github.event_name == 'workflow_dispatch' || vars.POST_MODE == 'auto' || vars.POST_MODE == 'review'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +31,7 @@ jobs:
       - name: Install tools
         run: |
           python -m pip install -q -r video/requirements.txt
-          sudo apt-get update -q && sudo apt-get install -qy ffmpeg > /dev/null
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg fonts-noto-core > /dev/null
           npm install --no-save --silent playwright@1
           npx playwright install --with-deps chromium > /dev/null
       - uses: actions/cache@v4
@@ -64,7 +62,7 @@ jobs:
         with:
           name: video
           path: |
-            out/video.mp4
-            out/story.json
+            out/*/video.mp4
+            out/*/story.json
           if-no-files-found: ignore
           retention-days: 7
